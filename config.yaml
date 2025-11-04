@@ -1,0 +1,25 @@
+samples:
+  GSM461177:
+    condition: control
+    fq1: data/raw/GSM461177_1.fastq.gz
+    fq2: data/raw/GSM461177_2.fastq.gz
+  GSM461178:
+    condition: control
+    fq1: data/raw/GSM461178_1.fastq.gz
+    fq2: data/raw/GSM461178_2.fastq.gz
+  GSM461180:
+    condition: knockdown
+    fq1: data/raw/GSM461180_1.fastq.gz
+    fq2: data/raw/GSM461180_2.fastq.gz
+  GSM461181:
+    condition: knockdown
+    fq1: data/raw/GSM461181_1.fastq.gz
+    fq2: data/raw/GSM461181_2.fastq.gz
+
+reference:
+  fasta: data/ref/dm6.fa
+  gtf: data/ref/dm6.gtf
+  star_index: data/ref/star_index
+
+params:
+  star_threads: 4

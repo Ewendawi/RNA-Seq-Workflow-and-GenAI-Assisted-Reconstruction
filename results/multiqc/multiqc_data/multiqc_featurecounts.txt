@@ -1,0 +1,5 @@
+Sample	Total	Assigned	Unassigned_Unmapped	Unassigned_Read_Type	Unassigned_Singleton	Unassigned_MappingQuality	Unassigned_Chimera	Unassigned_FragmentLength	Unassigned_Duplicate	Unassigned_MultiMapping	Unassigned_Secondary	Unassigned_NonSplit	Unassigned_NoFeatures	Unassigned_Overlapping_Length	Unassigned_Ambiguity	percent_assigned
+GSM461177	2386596	1644274	0	0	0	0	0	0	0	652166	0	0	48452	0	41704	68.89620195458302
+GSM461178	23111749	17069222	0	0	0	0	0	0	0	5223916	0	0	372448	0	446163	73.85517210315844
+GSM461180	2299379	1670912	0	0	0	0	0	0	0	545442	0	0	38477	0	44548	72.66796817749488
+GSM461181	26921510	20293389	0	0	0	0	0	0	0	5678058	0	0	405582	0	544481	75.37983196336312

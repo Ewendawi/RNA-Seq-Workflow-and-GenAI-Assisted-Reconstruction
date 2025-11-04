@@ -1,0 +1,11 @@
+Total RNA was extracted from each sample using the RNeasy Mini Kit and quantified with a NanoDrop spectrophotometer. Library preparation followed the NEBNext Ultra II RNA protocol. Sequencing was performed on an Illumina NovaSeq 6000 platform to produce 150 bp paired-end reads.
+
+Raw FASTQ files were first evaluated using FastQC (v0.11.9) to assess per-base quality, GC content, adapter contamination, and sequence duplication levels. All samples were then processed with Trim Galore (v0.6.10) using the parameters --paired and --quality 20 to remove adapters and low-quality bases. Only read pairs surviving trimming were used for subsequent analysis.
+
+Trimmed reads were aligned to the Drosophila melanogaster reference genome (BDGP6 release) using STAR (v2.7.10a). Genome indices were prebuilt with STAR using the default settings and the corresponding GTF annotation file. Mapping was executed with the options --readFilesCommand zcat --outSAMtype BAM SortedByCoordinate and --runThreadN 8. The resulting BAM files were indexed using samtools (v1.18).
+
+Gene-level quantification was performed using featureCounts from the Subread package (v2.0.3) with the parameters -p -B -C to ensure proper paired-end and chimeric read handling. The GTF file used for STAR was also used for annotation during counting. The output count matrix contained one column per sample and one row per gene.
+
+Differential expression analysis was conducted in DESeq2 (v1.42.0) within R (v4.3). Count matrices were imported into a DESeqDataSet using sample condition metadata (control vs treatment). Normalization and dispersion estimates were obtained using the default workflow. The Wald test was used to compute log2 fold changes and p-values. Genes were considered significantly differentially expressed if they satisfied adjusted p-value < 0.05 and |log2FC| > 1.
+
+All analyses were performed on a Linux workstation running Ubuntu 22.04 LTS.

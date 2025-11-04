@@ -1,0 +1,8 @@
+name: deseq2
+channels:
+  - bioconda
+  - conda-forge
+dependencies:
+  - bioconductor-deseq2
+  - r-base
+  - r-tidyverse

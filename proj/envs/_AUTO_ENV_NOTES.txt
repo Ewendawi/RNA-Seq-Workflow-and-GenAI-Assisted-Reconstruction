@@ -1,0 +1,1 @@
+No default env template for tool: samtools No default env template for tool: trim galore

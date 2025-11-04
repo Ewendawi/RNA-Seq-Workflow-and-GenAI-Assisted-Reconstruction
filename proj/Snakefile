@@ -1,0 +1,80 @@
+
+rule all:
+    input:
+
+        "deseq2_results_table.tsv", 
+        "significant_deseq2_genes.tsv"
+rule fastqc_raw:
+    input:
+        "raw_reads.fastq.gz"
+    output:
+        "raw_reads_fastqc_report.html"
+    shell:
+        """
+        fastqc  raw_reads.fastq.gz > raw_reads_fastqc_report.html
+        """
+
+rule trim_galore:
+    input:
+        "raw_reads.fastq.gz"
+    output:
+        "trimmed_reads.fastq.gz"
+    shell:
+        """
+        trim galore --paired_mode True --quality_threshold 20 raw_reads.fastq.gz > trimmed_reads.fastq.gz
+        """
+
+rule star_index:
+    input:
+        "Drosophila_melanogaster_genome.fasta"
+        "Drosophila_melanogaster_annotation.gtf"
+    output:
+        "star_genome_index_dir"
+    shell:
+        """
+        star --settings default Drosophila_melanogaster_genome.fasta Drosophila_melanogaster_annotation.gtf > star_genome_index_dir
+        """
+
+rule star_alignment:
+    input:
+        "trimmed_reads.fastq.gz"
+        "star_genome_index_dir"
+    output:
+        "aligned_reads.bam"
+    shell:
+        """
+        star --readFilesCommand zcat --outSAMtype BAM SortedByCoordinate --runThreadN 8 trimmed_reads.fastq.gz star_genome_index_dir > aligned_reads.bam
+        """
+
+rule samtools_index:
+    input:
+        "aligned_reads.bam"
+    output:
+        "aligned_reads.bam.bai"
+    shell:
+        """
+        samtools  aligned_reads.bam > aligned_reads.bam.bai
+        """
+
+rule featurecounts_quantification:
+    input:
+        "aligned_reads.bam"
+        "Drosophila_melanogaster_annotation.gtf"
+    output:
+        "gene_count_matrix.tsv"
+    shell:
+        """
+        featurecounts --paired_end True --allow_multi_overlap True --chimeric_reads True aligned_reads.bam Drosophila_melanogaster_annotation.gtf > gene_count_matrix.tsv
+        """
+
+rule deseq2_dea:
+    input:
+        "gene_count_matrix.tsv"
+        "sample_condition_metadata.tsv"
+    output:
+        "deseq2_results_table.tsv"
+        "significant_deseq2_genes.tsv"
+    shell:
+        """
+        deseq2 --normalization_method DESeq2_default --dispersion_estimation DESeq2_default --test_method Wald --adjusted_p_value_threshold 0.05 --log2fc_threshold 1 gene_count_matrix.tsv sample_condition_metadata.tsv > deseq2_results_table.tsv significant_deseq2_genes.tsv
+        """

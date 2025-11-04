@@ -1,0 +1,117 @@
+[
+  {
+    "step_id": "fastqc_raw",
+    "tool": "fastqc",
+    "input": [
+      "raw_reads.fastq.gz"
+    ],
+    "output": [
+      "raw_reads_fastqc_report.html"
+    ],
+    "description": "Evaluate per-base quality, GC content, adapter contamination, and sequence duplication levels of raw FASTQ files.",
+    "parameters": {},
+    "category": "qc"
+  },
+  {
+    "step_id": "trim_galore",
+    "tool": "trim galore",
+    "input": [
+      "raw_reads.fastq.gz"
+    ],
+    "output": [
+      "trimmed_reads.fastq.gz"
+    ],
+    "description": "Remove adapters and low-quality bases from raw reads, retaining only read pairs surviving trimming.",
+    "parameters": {
+      "paired_mode": true,
+      "quality_threshold": "20"
+    },
+    "category": "trimming"
+  },
+  {
+    "step_id": "star_index",
+    "tool": "star",
+    "input": [
+      "Drosophila_melanogaster_genome.fasta",
+      "Drosophila_melanogaster_annotation.gtf"
+    ],
+    "output": [
+      "star_genome_index_dir"
+    ],
+    "description": "Prebuild STAR genome indices for the Drosophila melanogaster reference genome.",
+    "parameters": {
+      "settings": "default"
+    },
+    "category": "other"
+  },
+  {
+    "step_id": "star_alignment",
+    "tool": "star",
+    "input": [
+      "trimmed_reads.fastq.gz",
+      "star_genome_index_dir"
+    ],
+    "output": [
+      "aligned_reads.bam"
+    ],
+    "description": "Align trimmed reads to the Drosophila melanogaster reference genome.",
+    "parameters": {
+      "readFilesCommand": "zcat",
+      "outSAMtype": "BAM SortedByCoordinate",
+      "runThreadN": "8"
+    },
+    "category": "alignment"
+  },
+  {
+    "step_id": "samtools_index",
+    "tool": "samtools",
+    "input": [
+      "aligned_reads.bam"
+    ],
+    "output": [
+      "aligned_reads.bam.bai"
+    ],
+    "description": "Index BAM files for efficient access.",
+    "parameters": {},
+    "category": "other"
+  },
+  {
+    "step_id": "featurecounts_quantification",
+    "tool": "featurecounts",
+    "input": [
+      "aligned_reads.bam",
+      "Drosophila_melanogaster_annotation.gtf"
+    ],
+    "output": [
+      "gene_count_matrix.tsv"
+    ],
+    "description": "Perform gene-level quantification from aligned reads, generating a count matrix.",
+    "parameters": {
+      "paired_end": true,
+      "allow_multi_overlap": true,
+      "chimeric_reads": true
+    },
+    "category": "quantification"
+  },
+  {
+    "step_id": "deseq2_dea",
+    "tool": "deseq2",
+    "input": [
+      "gene_count_matrix.tsv",
+      "sample_condition_metadata.tsv"
+    ],
+    "output": [
+      "deseq2_results_table.tsv",
+      "significant_deseq2_genes.tsv"
+    ],
+    "description": "Conduct differential expression analysis using DESeq2, including normalization, dispersion estimation, and Wald testing.",
+    "parameters": {
+      "normalization_method": "DESeq2_default",
+      "dispersion_estimation": "DESeq2_default",
+      "test_method": "Wald",
+      "adjusted_p_value_threshold": "0.05",
+      "log2fc_threshold": "1"
+    },
+    "category": "stats"
+  }
+]
